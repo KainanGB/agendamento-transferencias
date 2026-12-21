@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     // Em desenvolvimento, /api vai para o Spring Boot: sem CORS e sem URL fixa no código.
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': process.env.API_URL ?? 'http://localhost:8080',
     },
   },
   test: {
