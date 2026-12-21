@@ -110,18 +110,19 @@ async function submit() {
 </script>
 
 <template>
-  <form class="panel" novalidate aria-labelledby="form-title" @submit.prevent="submit">
-    <div class="panel__bar">
-      <span class="panel__lights" aria-hidden="true"><span></span><span></span><span></span></span>
-      <h2 id="form-title" class="panel__title">Nova transferência</h2>
+  <form class="card card-terminal" novalidate aria-labelledby="form-title" @submit.prevent="submit">
+    <div class="card-header d-flex align-items-center gap-2">
+      <span class="terminal-lights" aria-hidden="true"><span></span><span></span><span></span></span>
+      <h2 id="form-title" class="terminal-title mb-0">Nova transferência</h2>
     </div>
 
-    <div class="panel__body">
-      <div class="field">
-        <label for="sourceAccount">Conta de origem</label>
+    <div class="card-body p-4 vstack gap-3">
+      <div>
+        <label for="sourceAccount" class="form-label">Conta de origem</label>
         <input
           id="sourceAccount"
-          class="mono"
+          class="form-control font-monospace"
+          :class="{ 'is-invalid': !!fieldError('sourceAccount') }"
           :value="form.sourceAccount"
           inputmode="numeric"
           placeholder="10 dígitos"
@@ -130,14 +131,15 @@ async function submit() {
           @input="onlyDigits('sourceAccount', $event)"
           @blur="touched.sourceAccount = true"
         />
-        <small v-if="fieldError('sourceAccount')" class="field__error">{{ fieldError('sourceAccount') }}</small>
+        <div v-if="fieldError('sourceAccount')" class="invalid-feedback">{{ fieldError('sourceAccount') }}</div>
       </div>
 
-      <div class="field">
-        <label for="destinationAccount">Conta de destino</label>
+      <div>
+        <label for="destinationAccount" class="form-label">Conta de destino</label>
         <input
           id="destinationAccount"
-          class="mono"
+          class="form-control font-monospace"
+          :class="{ 'is-invalid': !!fieldError('destinationAccount') }"
           :value="form.destinationAccount"
           inputmode="numeric"
           placeholder="10 dígitos"
@@ -146,18 +148,19 @@ async function submit() {
           @input="onlyDigits('destinationAccount', $event)"
           @blur="touched.destinationAccount = true"
         />
-        <small v-if="fieldError('destinationAccount')" class="field__error">
+        <div v-if="fieldError('destinationAccount')" class="invalid-feedback">
           {{ fieldError('destinationAccount') }}
-        </small>
+        </div>
       </div>
 
-      <div class="field-row">
-        <div class="field">
-          <label for="amount">Valor (R$)</label>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label for="amount" class="form-label">Valor (R$)</label>
           <input
             id="amount"
             v-model.number="form.amount"
-            class="mono"
+            class="form-control font-monospace"
+            :class="{ 'is-invalid': !!fieldError('amount') }"
             type="number"
             min="0.01"
             step="0.01"
@@ -165,37 +168,54 @@ async function submit() {
             :aria-invalid="!!fieldError('amount')"
             @blur="touched.amount = true"
           />
-          <small v-if="fieldError('amount')" class="field__error">{{ fieldError('amount') }}</small>
+          <div v-if="fieldError('amount')" class="invalid-feedback">{{ fieldError('amount') }}</div>
         </div>
 
-        <div class="field">
-          <label for="transferDate">Data da transferência</label>
-          <input id="transferDate" v-model="form.transferDate" class="mono" type="date" :min="today" />
+        <div class="col-sm-6">
+          <label for="transferDate" class="form-label">Data da transferência</label>
+          <input
+            id="transferDate"
+            v-model="form.transferDate"
+            class="form-control font-monospace"
+            type="date"
+            :min="today"
+          />
         </div>
       </div>
 
-      <div class="readout" aria-live="polite">
-        <div class="readout__line">
+      <div class="readout rounded px-3 py-2" aria-live="polite">
+        <div class="d-flex align-items-center gap-2" style="min-height: 28px">
           <span class="readout__prompt" aria-hidden="true">$</span>
-          <span class="readout__key">taxa</span>
-          <span class="readout__days">{{ daysLabel }}</span>
-          <strong v-if="fee !== null" class="readout__value" data-test="fee">{{ formatCurrency(fee) }}</strong>
-          <span v-else-if="!feeError" class="readout__caret" aria-hidden="true"></span>
+          <span>taxa</span>
+          <span class="text-body-secondary">{{ daysLabel }}</span>
+          <strong v-if="fee !== null" class="readout__value ms-auto" data-test="fee">{{ formatCurrency(fee) }}</strong>
+          <span v-else-if="!feeError" class="caret ms-auto" aria-hidden="true"></span>
         </div>
-        <p v-if="feeError" class="readout__error" data-test="fee-error">{{ feeError }}</p>
-        <p v-else-if="fee === null" class="readout__hint">Informe valor e data para ver a taxa.</p>
+        <p v-if="feeError" class="small text-danger-emphasis mb-1" data-test="fee-error">
+          {{ feeError }}
+        </p>
+        <p v-else-if="fee === null" class="small text-body-secondary mb-1">Informe valor e data para ver a taxa.</p>
       </div>
 
-      <div v-if="alertMessage" class="notice notice--error" role="alert">
-        <Icon name="alert" />
+      <div v-if="alertMessage" class="alert alert-danger d-flex gap-2 mb-0" role="alert">
+        <Icon name="alert" class="mt-1" />
         <span>{{ alertMessage }}</span>
       </div>
-      <div v-if="successMessage" class="notice notice--success" role="status">
-        <Icon name="check" />
+      <div v-if="successMessage" class="alert alert-success d-flex gap-2 mb-0" role="status">
+        <Icon name="check" class="mt-1" />
         <span>{{ successMessage }}</span>
       </div>
 
-      <button type="submit" class="btn btn--primary btn--block" :disabled="submitting">
+      <button
+        type="submit"
+        class="btn btn-primary btn-lg w-100 d-inline-flex justify-content-center align-items-center gap-2"
+        :disabled="submitting"
+      >
+        <span
+          v-if="submitting"
+          class="spinner-border spinner-border-sm"
+          aria-hidden="true"
+        ></span>
         <span>{{ submitting ? 'Agendando…' : 'Agendar transferência' }}</span>
         <Icon v-if="!submitting" name="arrow" />
       </button>

@@ -19,6 +19,7 @@ e extrato de todos os agendamentos.
 | Testes da API | JUnit 5, AssertJ, MockMvc |
 | Node.js | 18+ (testado com 22) |
 | Vue | 3.5, Composition API com `<script setup>` |
+| Bootstrap | 5.3 (tema via Sass) |
 | Vite | 5.4 |
 | Testes do front | Vitest + Vue Test Utils |
 
@@ -121,8 +122,9 @@ A API responde `422` e o front mostra um alerta; a transferência **não** é ag
 5. **DTOs separados da entidade.**
    A API **não** expõe o modelo JPA, e a validação de entrada (Bean Validation) fica na borda.
 6. **Erros centralizados** em `@RestControllerAdvice`, com status corretos (400 x 422) e mensagens em português.
-7. **Front sem biblioteca de UI.**
-   2 componentes (`TransferForm`, `TransferStatement`) e CSS com variáveis.
+7. **Front com Bootstrap 5.**
+   2 componentes (`TransferForm`, `TransferStatement`) com grid, formulário, alertas e tabela do Bootstrap.
+   O tema é feito sobrescrevendo as variáveis Sass em `frontend/src/styles/main.scss`, sem brigar com o CSS do framework.
    Visual inspirado em [marketing-skills.com](https://marketing-skills.com/): tema escuro, verde de destaque,
      fontes Barlow, Bitcount Prop Single e IBM Plex Mono (Google Fonts) e o formulário em formato de terminal.
    Validação no cliente para feedback imediato; o servidor continua sendo a fonte da verdade.

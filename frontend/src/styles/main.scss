@@ -1,0 +1,325 @@
+// Bootstrap 5 com o tema da referência (marketing-skills.com):
+// tinta escura, verde de sinal, Barlow / Bitcount Prop Single / IBM Plex Mono.
+
+// 1. Paleta
+$ink-950: #07090c;
+$ink-900: #0c1014;
+$ink-850: #11161c;
+$ink-800: #161d24;
+$ink-700: #1e2731;
+$ink-500: #35414f;
+$n-100: #f4f7fa;
+$n-200: #dce3ea;
+$n-300: #b6c0cb;
+$n-400: #8b96a3;
+$n-500: #636e7b;
+$n-600: #454e59;
+$g-200: #aef5cc;
+$g-300: #6fe9a8;
+$g-400: #2fd98a;
+$r-300: #ff8a80;
+$r-400: #ff5c5c;
+
+// 2. Variáveis do Bootstrap
+$primary: $g-400;
+$success: $g-400;
+$danger: $r-400;
+$min-contrast-ratio: 3;
+
+$font-family-sans-serif: 'Barlow', system-ui, sans-serif;
+$font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
+$headings-font-weight: 600;
+$font-weight-semibold: 600;
+
+$border-radius: 8px;
+$border-radius-sm: 6px;
+$border-radius-lg: 14px;
+$border-radius-pill: 999px;
+
+$body-bg-dark: $ink-950;
+$body-color-dark: $n-300;
+$body-emphasis-color-dark: $n-100;
+$body-secondary-bg-dark: $ink-800;
+$body-secondary-color-dark: $n-400;
+$body-tertiary-bg-dark: $ink-900;
+$body-tertiary-color-dark: $n-400;
+$headings-color-dark: $n-100;
+$border-color-dark: rgba($n-100, 0.06);
+$border-color-translucent-dark: rgba($n-100, 0.08);
+$primary-text-emphasis-dark: $g-300;
+$primary-bg-subtle-dark: rgba($g-400, 0.1);
+$primary-border-subtle-dark: rgba($g-400, 0.24);
+$success-text-emphasis-dark: $g-200;
+$success-bg-subtle-dark: rgba($g-400, 0.1);
+$success-border-subtle-dark: rgba($g-400, 0.24);
+$danger-text-emphasis-dark: $r-300;
+$danger-bg-subtle-dark: rgba($r-400, 0.1);
+$danger-border-subtle-dark: rgba($r-400, 0.28);
+$form-invalid-color-dark: $r-300;
+$form-invalid-border-color-dark: rgba($r-400, 0.5);
+$form-valid-color-dark: $g-300;
+
+$input-bg: $ink-800;
+$input-border-color: rgba($n-100, 0.06);
+$input-color: $n-100;
+$input-placeholder-color: $n-500;
+$input-padding-y: 0.7rem;
+$input-padding-x: 0.875rem;
+$input-focus-bg: $ink-850;
+$input-focus-border-color: $g-400;
+$input-focus-box-shadow: 0 0 0 4px rgba($g-400, 0.1);
+$form-label-font-weight: 500;
+$form-label-color: $n-200;
+
+$btn-font-weight: 600;
+$btn-padding-y-lg: 0.95rem;
+$btn-font-size-lg: 1rem;
+$btn-border-radius-lg: 8px;
+$btn-focus-box-shadow: 0 0 0 4px rgba($g-400, 0.25);
+
+$card-bg: $ink-900;
+$card-cap-bg: $ink-850;
+$card-border-color: rgba($n-100, 0.06);
+
+$table-bg: transparent;
+$table-cell-padding-y: 0.875rem;
+$table-cell-padding-x: 1.125rem;
+$table-hover-bg-factor: 0.04;
+
+$navbar-padding-y: 1rem;
+
+@import 'bootstrap/scss/bootstrap';
+
+// 3. Detalhes do mundo visual que o Bootstrap não tem
+
+:root {
+  --font-headline: 'Bitcount Prop Single', 'Barlow', system-ui, sans-serif;
+  --g-tint-fill: #{rgba($g-400, 0.1)};
+}
+
+html {
+  scrollbar-color: $ink-700 $ink-950;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+
+::selection {
+  background: rgba($g-400, 0.24);
+  color: $n-100;
+}
+
+:focus-visible {
+  outline: 2px solid $g-400;
+  outline-offset: 3px;
+}
+
+.form-control:focus-visible {
+  outline: none;
+}
+
+.form-control {
+  caret-color: $g-400;
+}
+
+.form-control::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+// Masthead
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: $ink-950;
+  box-shadow: 0 1px 0 0 rgba($n-100, 0.06);
+}
+
+.wordmark__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: $border-radius-sm;
+  background: var(--g-tint-fill);
+  color: $g-300;
+  font-family: var(--font-headline);
+  font-size: 12px;
+}
+
+// Título
+.display-headline {
+  max-width: 22ch;
+  font-family: var(--font-headline);
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  line-height: 1.18;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+
+  em {
+    display: block;
+    color: $g-400;
+    font-style: normal;
+  }
+}
+
+.lede {
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+  line-height: 1.63;
+}
+
+// Card do formulário como janela de terminal
+.card-terminal {
+  overflow: clip;
+  border: 0;
+  box-shadow:
+    0 1px 0 0 rgba($n-100, 0.06) inset,
+    0 24px 64px -24px rgba(#000, 0.7);
+
+  .card-header {
+    border: 0;
+    padding: 0.8rem 1.125rem;
+  }
+}
+
+.terminal-lights {
+  display: flex;
+  gap: 6px;
+
+  span {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: $ink-500;
+
+    &:first-child {
+      background: $n-600;
+    }
+  }
+}
+
+.terminal-title {
+  margin-inline: auto;
+  padding-right: 39px; // compensa as luzes para centralizar
+  color: $n-400;
+  font-family: $font-family-monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+// Leitura da taxa: linha de terminal
+.readout {
+  background: $ink-950;
+  font-family: $font-family-monospace;
+  font-size: 13px;
+}
+
+.readout__prompt {
+  color: $g-400;
+}
+
+.readout__value {
+  color: $g-300;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.caret {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  background: $g-400;
+  vertical-align: -2px;
+  animation: blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+// Botão principal com o brilho da referência
+.btn-primary {
+  transition:
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .icon {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 4px rgba($g-400, 0.16),
+      0 10px 30px -10px rgba($g-400, 0.5);
+
+    .icon {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.btn-link {
+  --bs-btn-color: #{$n-400};
+  --bs-btn-hover-color: #{$n-100};
+  --bs-btn-active-color: #{$n-100};
+  --bs-btn-disabled-color: #{$n-500};
+  text-decoration: none;
+}
+
+// Extrato
+.statement-table {
+  overflow: hidden;
+
+  thead th {
+    background: $ink-850;
+    color: $n-400;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td,
+  th {
+    white-space: nowrap;
+  }
+
+  tfoot th,
+  tfoot td {
+    background: $ink-850;
+    border-top: 1px solid rgba($n-100, 0.14);
+    font-weight: 600;
+  }
+
+  .fee {
+    color: $g-300;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
