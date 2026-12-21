@@ -6,7 +6,8 @@ Sistema para agendar transferências entre contas, com taxa calculada pela data 
 e extrato de todos os agendamentos.
 
 - **API:** Spring Boot 2.7 + Java 11, persistência em H2 (memória).
-- **Front-end:** Vue 3 + TypeScript + Vite.
+- **Mensageria:** RabbitMQ (opcional), evento a cada transferência agendada.
+- **Front-end:** Vue 3 + TypeScript + Bootstrap 5 + Vite.
 
 ## Versões e ferramentas
 
@@ -16,6 +17,8 @@ e extrato de todos os agendamentos.
 | Spring Boot | 2.7.18 (última linha compatível com Java 11) |
 | Maven | 3.9.9 via Maven Wrapper (`mvnw`) — não precisa instalar |
 | Banco | H2 em memória |
+| Mensageria | RabbitMQ 3.13 (Spring AMQP), via Docker Compose |
+| Testes com broker real | Testcontainers 1.20 |
 | Testes da API | JUnit 5, AssertJ, MockMvc |
 | Node.js | 18+ (testado com 22) |
 | Vue | 3.5, Composition API com `<script setup>` |
@@ -50,12 +53,28 @@ Se a API estiver em outra porta, defina `API_URL`
 (ex.: `API_URL=http://localhost:8081 npm run dev`
 e suba a API com `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081`).
 
+### 3. RabbitMQ (opcional)
+
+Sem RabbitMQ a aplicação funciona igual; só **não** publica eventos.
+Para ligar, com o Docker rodando:
+
+```bash
+docker compose up -d                                              # broker + painel
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=rabbitmq
+```
+
+Painel do RabbitMQ: http://localhost:15672 (usuário `guest`, senha `guest`).
+A cada agendamento, o log mostra `Evento publicado` e, logo depois, `Notificação: transferência ...`.
+
 ### Testes
 
 ```bash
-cd backend && ./mvnw test     # 21 testes: regra de taxa + API
-cd frontend && npm test       # 6 testes: formatação e formulário
+cd backend && ./mvnw test     # 24 testes: regra de taxa, API, publicação e RabbitMQ real
+cd frontend && npm test       # 7 testes: formatação e formulário
 ```
+
+O teste com RabbitMQ real usa Testcontainers e é pulado quando não há Docker.
 
 ## API
 
@@ -106,6 +125,7 @@ A API responde `422` e o front mostra um alerta; a transferência **não** é ag
 - `application`: `TransferService` orquestra o caso de uso (valida, calcula taxa, grava).
 - `infrastructure`: repositório Spring Data JPA e o `Clock`.
 - `web`: controller, DTOs de entrada/saída e `ApiExceptionHandler`.
+- `messaging`: topologia do RabbitMQ, publicador e consumidor de exemplo.
 
 **Por quê:**
 
@@ -128,7 +148,16 @@ A API responde `422` e o front mostra um alerta; a transferência **não** é ag
    Visual inspirado em [marketing-skills.com](https://marketing-skills.com/): tema escuro, verde de destaque,
      fontes Barlow, Bitcount Prop Single e IBM Plex Mono (Google Fonts) e o formulário em formato de terminal.
    Validação no cliente para feedback imediato; o servidor continua sendo a fonte da verdade.
-8. **Proxy do Vite** para `/api`: sem CORS e sem URL fixa no código do front.
+8. **Mensageria desacoplada do caso de uso.**
+   O `TransferService` só publica um `TransferScheduledEvent` interno do Spring
+     e **não** conhece o RabbitMQ.
+   O `TransferEventPublisher` envia ao RabbitMQ **só** depois do commit (`@TransactionalEventListener`),
+     então nunca sai mensagem de uma transferência que não foi gravada.
+   Se o broker cair, o agendamento continua valendo e a falha vai para o log.
+   Fila `transfers.scheduled` com dead-letter `transfers.scheduled.dlq`: mensagem que falha 3 vezes **não** volta para a fila para sempre.
+   O consumidor `TransferScheduledListener` simula uma notificação ao cliente.
+   Tudo atrás de `app.messaging.enabled` (perfil `rabbitmq`), para o projeto subir sem Docker.
+9. **Proxy do Vite** para `/api`: sem CORS e sem URL fixa no código do front.
 
 **Premissas assumidas:**
 
