@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { Transfer } from '../api/transfers'
 import { formatCurrency, formatDate } from '../utils/format'
+import Icon from './Icon.vue'
 
 const props = defineProps<{ transfers: Transfer[]; loading: boolean; error: string }>()
 defineEmits<{ reload: [] }>()
@@ -15,43 +16,62 @@ const totals = computed(() =>
 </script>
 
 <template>
-  <section class="card statement">
-    <header class="statement-header">
-      <h2>Extrato de agendamentos</h2>
-      <button type="button" class="secondary" :disabled="loading" @click="$emit('reload')">Atualizar</button>
+  <section class="statement" aria-labelledby="statement-title">
+    <header class="statement__header">
+      <h2 id="statement-title">Extrato de agendamentos</h2>
+      <span v-if="transfers.length" class="pill mono">{{ transfers.length }}</span>
+      <button
+        type="button"
+        class="btn btn--subtle statement__reload"
+        :disabled="loading"
+        @click="$emit('reload')"
+      >
+        <Icon name="refresh" />
+        <span>{{ loading ? 'Atualizando…' : 'Atualizar' }}</span>
+      </button>
     </header>
 
-    <div v-if="error" class="alert alert-error" role="alert">{{ error }}</div>
-    <p v-else-if="loading && transfers.length === 0" class="muted">Carregando…</p>
-    <p v-else-if="transfers.length === 0" class="muted empty">Nenhuma transferência agendada ainda.</p>
+    <div v-if="error" class="notice notice--error" role="alert">
+      <Icon name="alert" />
+      <span>{{ error }}</span>
+    </div>
+
+    <div v-else-if="transfers.length === 0" class="empty">
+      <p class="empty__line mono">
+        <span class="readout__prompt" aria-hidden="true">$</span>
+        {{ loading ? 'carregando extrato' : 'nenhum agendamento ainda' }}
+        <span class="readout__caret" aria-hidden="true"></span>
+      </p>
+      <p v-if="!loading" class="empty__hint">As transferências agendadas aparecem aqui.</p>
+    </div>
 
     <div v-else class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Agendada em</th>
-            <th>Transferência</th>
-            <th>Origem</th>
-            <th>Destino</th>
-            <th class="num">Valor</th>
-            <th class="num">Taxa</th>
+            <th scope="col">Agendada em</th>
+            <th scope="col">Transferência</th>
+            <th scope="col">Origem</th>
+            <th scope="col">Destino</th>
+            <th scope="col" class="num">Valor</th>
+            <th scope="col" class="num">Taxa</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="t in transfers" :key="t.id">
-            <td>{{ formatDate(t.schedulingDate) }}</td>
-            <td>{{ formatDate(t.transferDate) }}</td>
+            <td class="mono">{{ formatDate(t.schedulingDate) }}</td>
+            <td class="mono strong">{{ formatDate(t.transferDate) }}</td>
             <td class="mono">{{ t.sourceAccount }}</td>
             <td class="mono">{{ t.destinationAccount }}</td>
-            <td class="num">{{ formatCurrency(t.amount) }}</td>
-            <td class="num">{{ formatCurrency(t.fee) }}</td>
+            <td class="mono num strong">{{ formatCurrency(t.amount) }}</td>
+            <td class="mono num fee">{{ formatCurrency(t.fee) }}</td>
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <td colspan="4">{{ transfers.length }} agendamento(s)</td>
-            <td class="num">{{ formatCurrency(totals.amount) }}</td>
-            <td class="num">{{ formatCurrency(totals.fee) }}</td>
+            <th scope="row" colspan="4">Total</th>
+            <td class="mono num strong">{{ formatCurrency(totals.amount) }}</td>
+            <td class="mono num fee">{{ formatCurrency(totals.fee) }}</td>
           </tr>
         </tfoot>
       </table>

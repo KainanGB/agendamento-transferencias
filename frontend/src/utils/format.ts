@@ -20,3 +20,12 @@ export function todayIso(now: Date = new Date()): string {
 export function isValidAccount(value: string): boolean {
   return /^\d{10}$/.test(value)
 }
+
+/** Dias corridos entre duas datas ISO (yyyy-mm-dd). */
+export function daysBetween(fromIso: string, toIso: string): number {
+  const toUtc = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return Date.UTC(y, m - 1, d)
+  }
+  return Math.round((toUtc(toIso) - toUtc(fromIso)) / 86_400_000)
+}

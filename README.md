@@ -122,7 +122,9 @@ A API responde `422` e o front mostra um alerta; a transferência **não** é ag
    A API **não** expõe o modelo JPA, e a validação de entrada (Bean Validation) fica na borda.
 6. **Erros centralizados** em `@RestControllerAdvice`, com status corretos (400 x 422) e mensagens em português.
 7. **Front sem biblioteca de UI.**
-   2 componentes (`TransferForm`, `TransferStatement`), CSS com variáveis e tema claro/escuro.
+   2 componentes (`TransferForm`, `TransferStatement`) e CSS com variáveis.
+   Visual inspirado em [marketing-skills.com](https://marketing-skills.com/): tema escuro, verde de destaque,
+     fontes Barlow, Bitcount Prop Single e IBM Plex Mono (Google Fonts) e o formulário em formato de terminal.
    Validação no cliente para feedback imediato; o servidor continua sendo a fonte da verdade.
 8. **Proxy do Vite** para `/api`: sem CORS e sem URL fixa no código do front.
 

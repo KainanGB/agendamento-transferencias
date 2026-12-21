@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, isValidAccount, todayIso } from '../utils/format'
+import { daysBetween, formatDate, isValidAccount, todayIso } from '../utils/format'
 
 describe('format', () => {
   it('formata data ISO sem deslocar o fuso', () => {
@@ -15,5 +15,13 @@ describe('format', () => {
     expect(isValidAccount('123456789')).toBe(false)
     expect(isValidAccount('12345678901')).toBe(false)
     expect(isValidAccount('12345abcde')).toBe(false)
+  })
+})
+
+describe('daysBetween', () => {
+  it('conta dias corridos entre datas ISO', () => {
+    expect(daysBetween('2026-01-10', '2026-01-10')).toBe(0)
+    expect(daysBetween('2026-01-10', '2026-02-01')).toBe(22)
+    expect(daysBetween('2026-03-01', '2026-02-28')).toBe(-1)
   })
 })

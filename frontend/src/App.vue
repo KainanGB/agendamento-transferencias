@@ -24,12 +24,27 @@ onMounted(load)
 </script>
 
 <template>
-  <header class="topbar">
-    <img src="/favicon.svg" alt="" width="32" height="32" />
-    <h1>Agendamento de transferências</h1>
+  <header class="masthead">
+    <div class="shell masthead__inner">
+      <span class="wordmark">
+        <span class="wordmark__mark" aria-hidden="true">TM</span>
+        Transferências
+      </span>
+    </div>
   </header>
-  <main class="layout">
-    <TransferForm @scheduled="load" />
-    <TransferStatement :transfers="transfers" :loading="loading" :error="error" @reload="load" />
+
+  <main class="shell">
+    <section class="intro">
+      <h1 class="intro__title">Agende uma transferência <em>e veja a taxa antes.</em></h1>
+      <p class="intro__lede">
+        A taxa depende de quantos dias faltam até a transferência.
+        Datas de hoje até 50 dias à frente.
+      </p>
+    </section>
+
+    <div class="workspace">
+      <TransferForm @scheduled="load" />
+      <TransferStatement :transfers="transfers" :loading="loading" :error="error" @reload="load" />
+    </div>
   </main>
 </template>
