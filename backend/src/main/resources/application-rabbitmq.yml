@@ -1,0 +1,17 @@
+app:
+  messaging:
+    enabled: true
+
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        # mensagem que falha 3 vezes vai para a DLQ em vez de voltar para a fila para sempre
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3

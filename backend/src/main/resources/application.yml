@@ -14,3 +14,13 @@ spring:
     console:
       enabled: true
       path: /h2-console
+
+logging:
+  charset:
+    console: UTF-8
+
+app:
+  time-zone: America/Sao_Paulo
+  messaging:
+    # true com o perfil "rabbitmq" (ver application-rabbitmq.yml e docker-compose.yml)
+    enabled: false

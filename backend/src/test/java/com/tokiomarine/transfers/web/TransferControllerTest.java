@@ -1,5 +1,6 @@
 package com.tokiomarine.transfers.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,12 +21,16 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.tokiomarine.transfers.domain.TransferScheduledEvent;
 import com.tokiomarine.transfers.infrastructure.TransferRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@RecordApplicationEvents
 class TransferControllerTest {
 
     /** "Hoje" fixo nos testes: 10/01/2026. */
@@ -44,6 +49,9 @@ class TransferControllerTest {
     @Autowired
     private TransferRepository repository;
 
+    @Autowired
+    private ApplicationEvents events;
+
     @BeforeEach
     void cleanDatabase() {
         repository.deleteAll();
@@ -58,6 +66,10 @@ class TransferControllerTest {
                 .andExpect(jsonPath("$.fee").value(82.00))
                 .andExpect(jsonPath("$.schedulingDate").value("2026-01-10"))
                 .andExpect(jsonPath("$.transferDate").value("2026-01-25"));
+
+        assertThat(events.stream(TransferScheduledEvent.class))
+                .singleElement()
+                .satisfies(event -> assertThat(event.getFee()).isEqualByComparingTo("82.00"));
     }
 
     @Test
@@ -68,6 +80,7 @@ class TransferControllerTest {
                 .andExpect(jsonPath("$.message", containsString("Não há taxa aplicável")));
 
         mvc.perform(get("/api/transfers")).andExpect(jsonPath("$", hasSize(0)));
+        assertThat(events.stream(TransferScheduledEvent.class)).isEmpty();
     }
 
     @Test
