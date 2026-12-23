@@ -191,7 +191,6 @@ Os dois desenhos estão em [`docs/arquitetura.excalidraw`](docs/arquitetura.exca
 | DTOs separados da entidade | O contrato da API não fica preso ao modelo do banco | — |
 | RabbitMQ opcional | A API também roda sem Docker, e o serviço não conhece o broker | Um consumidor real tornaria o broker obrigatório |
 | Evento enviado depois do commit | Não sai mensagem de uma transferência que não foi gravada | Se perder evento for inaceitável: outbox |
-| Docker Compose com Nginx na frente | Um comando sobe tudo, e tela e API ficam no mesmo endereço, sem CORS | Implantação em nuvem, com o front-end em CDN |
 | Sem router nem Pinia | É uma tela, com um único estado compartilhado | Mais telas ou estado comum entre elas |
 
 Java 11 e banco em memória vêm do enunciado.
