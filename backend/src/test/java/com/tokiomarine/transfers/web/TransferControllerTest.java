@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,6 +119,46 @@ class TransferControllerTest {
         mvc.perform(get("/api/transfers/fee").param("amount", "1000").param("transferDate", "2026-02-15"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fee").value(47.00));
+    }
+
+    @Test
+    void previewValidatesAmountLikeScheduling() throws Exception {
+        mvc.perform(get("/api/transfers/fee").param("amount", "100.999").param("transferDate", "2026-01-15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.amount", containsString("2 casas decimais")));
+        mvc.perform(get("/api/transfers/fee").param("amount", "0").param("transferDate", "2026-01-15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.amount").value("deve ser maior que zero"));
+    }
+
+    @Test
+    void pointsToTheMalformedField() throws Exception {
+        mvc.perform(post("/api/transfers").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("1234567890", "0987654321", "10.00", "25/01/2026")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.transferDate").value("formato inválido"));
+        mvc.perform(get("/api/transfers/fee").param("amount", "abc").param("transferDate", "2026-01-15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.amount").value("formato inválido"));
+        mvc.perform(get("/api/transfers/fee").param("amount", "10"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.transferDate").value("é obrigatório"));
+        mvc.perform(post("/api/transfers").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void usesTheSameErrorFormatForHttpErrors() throws Exception {
+        mvc.perform(put("/api/transfers"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().exists("Allow"))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+        mvc.perform(post("/api/transfers").contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.status").value(415))
+                .andExpect(jsonPath("$.fieldErrors").isMap());
     }
 
     private static String body(String source, String destination, String amount, String date) {

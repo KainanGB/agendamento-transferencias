@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.DecimalMin;
+import javax.validation.constraints.Digits;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -47,7 +48,10 @@ public class TransferController {
 
     @GetMapping("/fee")
     public FeePreviewResponse previewFee(
-            @RequestParam @DecimalMin(value = "0.01", message = "deve ser maior que zero") BigDecimal amount,
+            @RequestParam
+            @DecimalMin(value = "0.01", message = "deve ser maior que zero")
+            @Digits(integer = 13, fraction = 2, message = ScheduleTransferRequest.AMOUNT_DIGITS_MESSAGE)
+            BigDecimal amount,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate transferDate) {
         return new FeePreviewResponse(service.previewFee(amount, transferDate));
     }

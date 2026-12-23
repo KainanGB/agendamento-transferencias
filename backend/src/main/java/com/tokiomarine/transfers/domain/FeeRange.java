@@ -38,6 +38,11 @@ public enum FeeRange {
                 .findFirst();
     }
 
+    /** Maior distância em dias que ainda tem taxa. */
+    public static long maxDays() {
+        return Arrays.stream(values()).mapToLong(FeeRange::getToDay).max().getAsLong();
+    }
+
     public BigDecimal feeFor(BigDecimal amount) {
         BigDecimal variable = amount.multiply(percentage).divide(ONE_HUNDRED);
         return fixedFee.add(variable).setScale(2, RoundingMode.HALF_EVEN);

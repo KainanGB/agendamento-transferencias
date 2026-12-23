@@ -44,6 +44,23 @@ class FeeCalculatorTest {
         assertThat(fee).isEqualTo(new BigDecimal("10.12"));
     }
 
+    @Test
+    void roundsTiesToTheEvenCent() {
+        BigDecimal fee = calculator.calculate(new BigDecimal("0.20"), TODAY, TODAY);
+
+        // 3,00 + 0,20 * 2,5% = 3,005: HALF_UP daria 3,01
+        assertThat(fee).isEqualTo(new BigDecimal("3.00"));
+    }
+
+    @Test
+    void explainsWhyThereIsNoFee() {
+        assertThatThrownBy(() -> calculator.calculate(BigDecimal.TEN, TODAY, TODAY.minusDays(3)))
+                .hasMessageContaining("em data passada");
+        assertThatThrownBy(() -> calculator.calculate(BigDecimal.TEN, TODAY, TODAY.plusDays(51)))
+                .hasMessageContaining("daqui a 51 dias")
+                .hasMessageContaining("entre hoje e 50 dias");
+    }
+
     @ParameterizedTest
     @ValueSource(longs = {-1, 51, 365})
     void rejectsDatesOutsideTheTable(long days) {

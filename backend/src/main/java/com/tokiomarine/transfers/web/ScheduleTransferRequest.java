@@ -12,6 +12,8 @@ import com.tokiomarine.transfers.application.ScheduleTransferCommand;
 
 public class ScheduleTransferRequest {
 
+    static final String AMOUNT_DIGITS_MESSAGE = "deve ter no máximo 13 dígitos inteiros e 2 casas decimais";
+
     private static final String ACCOUNT_PATTERN = "\\d{10}";
     private static final String ACCOUNT_MESSAGE = "deve ter exatamente 10 dígitos";
 
@@ -25,7 +27,7 @@ public class ScheduleTransferRequest {
 
     @NotNull(message = "é obrigatório")
     @DecimalMin(value = "0.01", message = "deve ser maior que zero")
-    @Digits(integer = 13, fraction = 2, message = "deve ter no máximo 2 casas decimais")
+    @Digits(integer = 13, fraction = 2, message = AMOUNT_DIGITS_MESSAGE)
     private BigDecimal amount;
 
     @NotNull(message = "é obrigatória")

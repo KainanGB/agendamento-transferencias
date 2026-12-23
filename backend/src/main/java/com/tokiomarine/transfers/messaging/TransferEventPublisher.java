@@ -30,7 +30,7 @@ public class TransferEventPublisher {
     public void onTransferScheduled(TransferScheduledEvent event) {
         try {
             rabbitTemplate.convertAndSend(MessagingConfig.EXCHANGE, MessagingConfig.SCHEDULED_ROUTING_KEY, event);
-            log.info("Evento publicado: transferência {} agendada", event.getTransferId());
+            log.info("Evento enviado ao RabbitMQ: transferência {} agendada", event.getTransferId());
         } catch (AmqpException ex) {
             log.error("Falha ao publicar a transferência {} no RabbitMQ", event.getTransferId(), ex);
         }
