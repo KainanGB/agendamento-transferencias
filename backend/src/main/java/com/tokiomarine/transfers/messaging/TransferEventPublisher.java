@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -12,7 +13,7 @@ import com.tokiomarine.transfers.domain.TransferScheduledEvent;
 
 /**
  * Publica no RabbitMQ só depois do commit: nunca sai mensagem de uma transferência que não foi gravada.
- * Se o broker estiver fora, o agendamento continua valendo e a falha fica no log.
+ * O envio roda em segundo plano: com o broker fora, o agendamento responde na hora e a falha fica no log.
  */
 @Component
 @ConditionalOnProperty(name = "app.messaging.enabled", havingValue = "true")
@@ -26,6 +27,7 @@ public class TransferEventPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
+    @Async
     @TransactionalEventListener
     public void onTransferScheduled(TransferScheduledEvent event) {
         try {

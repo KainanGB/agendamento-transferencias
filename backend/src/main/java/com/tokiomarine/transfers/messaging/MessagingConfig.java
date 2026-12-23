@@ -10,6 +10,7 @@ import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -18,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * (perfil {@code rabbitmq}), para a aplicação subir sem broker.
  */
 @Configuration
+@EnableAsync
 @ConditionalOnProperty(name = "app.messaging.enabled", havingValue = "true")
 public class MessagingConfig {
 

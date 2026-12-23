@@ -156,7 +156,7 @@ Fonte dos desenhos: [`docs/arquitetura.excalidraw`](docs/arquitetura.excalidraw)
 | Camadas, e não hexagonal completo | Há uma entidade e três endpoints; portas e mapeadores trariam mais código que benefício | Mais integrações ou outra forma de persistência |
 | Taxa calculada só no back-end | A tela pede a prévia à API, então a regra existe em um lugar só | Necessidade de simular sem conexão |
 | RabbitMQ opcional | A API também roda sem Docker, e o serviço não conhece o broker | Um consumidor real tornaria o broker obrigatório |
-| Evento enviado depois do commit | Não sai mensagem de uma transferência que não foi gravada | Se perder evento for inaceitável: outbox |
+| Evento enviado depois do commit, em segundo plano | Não sai mensagem de uma transferência que não foi gravada, e a queda do broker não atrasa a resposta | Se perder evento for inaceitável: outbox |
 
 ### Premissas
 

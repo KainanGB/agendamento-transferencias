@@ -3,6 +3,12 @@ app:
     enabled: true
 
 spring:
+  task:
+    execution:
+      shutdown:
+        # ao desligar, termina de enviar os eventos pendentes
+        await-termination: true
+        await-termination-period: 20s
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
