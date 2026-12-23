@@ -10,11 +10,17 @@ export function formatDate(isoDate: string): string {
   return `${day}/${month}/${year}`
 }
 
-/** Data local de hoje em ISO (yyyy-mm-dd). */
+// O formato en-CA é yyyy-mm-dd. O fuso é o mesmo do backend (app.time-zone).
+const isoDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** Data de hoje em São Paulo, em ISO (yyyy-mm-dd), qualquer que seja o fuso do navegador. */
 export function todayIso(now: Date = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+  return isoDay.format(now)
 }
 
 export function isValidAccount(value: string): boolean {

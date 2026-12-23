@@ -17,7 +17,10 @@ async function fillForm(wrapper: ReturnType<typeof mount>, date = '2099-01-01') 
 }
 
 describe('TransferForm', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
 
   it('não chama a API quando os campos são inválidos', async () => {
     const fetchMock = vi.fn()
@@ -42,6 +45,36 @@ describe('TransferForm', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toBe(message)
     expect(wrapper.emitted('scheduled')).toBeUndefined()
+  })
+
+  it('avisa quando a data está vazia', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = mount(TransferForm)
+
+    await fillForm(wrapper, '')
+    await wrapper.find('form').trigger('submit')
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Informe a data.')
+  })
+
+  it('ignora a prévia antiga que chega depois da nova', async () => {
+    vi.useFakeTimers()
+    const respond: ((response: Response) => void)[] = []
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => respond.push(resolve))))
+    const wrapper = mount(TransferForm)
+
+    await wrapper.find('#amount').setValue('100')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.find('#amount').setValue('1000')
+    await vi.advanceTimersByTimeAsync(300)
+    respond[1](jsonResponse(200, { fee: 28 }))
+    await vi.advanceTimersByTimeAsync(1)
+    respond[0](jsonResponse(200, { fee: 5.5 }))
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(wrapper.find('[data-test="fee"]').text()).toContain('28,00')
   })
 
   it('emite o agendamento criado', async () => {

@@ -1,28 +1,28 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { ApiError, previewFee, scheduleTransfer, type Transfer } from '../api/transfers'
+import { computed, reactive, ref } from 'vue'
+import { ApiError, scheduleTransfer, type Transfer } from '../api/transfers'
+import { useFeePreview } from '../composables/useFeePreview'
 import { daysBetween, formatCurrency, isValidAccount, todayIso } from '../utils/format'
 import Icon from './Icon.vue'
 
 const emit = defineEmits<{ scheduled: [transfer: Transfer] }>()
 
-const today = todayIso()
+const today = ref(todayIso())
 
 const form = reactive({
   sourceAccount: '',
   destinationAccount: '',
   amount: null as number | null,
-  transferDate: today,
+  transferDate: today.value,
 })
 
-const touched = reactive({ sourceAccount: false, destinationAccount: false, amount: false })
+const touched = reactive({ sourceAccount: false, destinationAccount: false, amount: false, transferDate: false })
 const serverFieldErrors = ref<Record<string, string>>({})
 const alertMessage = ref('')
 const successMessage = ref('')
 const submitting = ref(false)
 
-const fee = ref<number | null>(null)
-const feeError = ref('')
+const { fee, feeError } = useFeePreview(() => form)
 
 const errors = computed(() => {
   const result: Record<string, string> = {}
@@ -35,7 +35,7 @@ const errors = computed(() => {
   return result
 })
 
-const days = computed(() => (form.transferDate ? daysBetween(today, form.transferDate) : null))
+const days = computed(() => (form.transferDate ? daysBetween(today.value, form.transferDate) : null))
 const daysLabel = computed(() => {
   if (days.value === null) return ''
   if (days.value === 0) return 'hoje'
@@ -54,25 +54,6 @@ function onlyDigits(field: 'sourceAccount' | 'destinationAccount', event: Event)
   form[field] = input.value.replace(/\D/g, '').slice(0, 10)
   input.value = form[field]
 }
-
-// Prévia da taxa vinda da API: a regra fica num lugar só (backend).
-let previewTimer: ReturnType<typeof setTimeout> | undefined
-watch(
-  () => [form.amount, form.transferDate] as const,
-  ([amount, date]) => {
-    clearTimeout(previewTimer)
-    fee.value = null
-    feeError.value = ''
-    if (amount === null || !(amount > 0) || !date) return
-    previewTimer = setTimeout(async () => {
-      try {
-        fee.value = await previewFee(amount, date)
-      } catch (error) {
-        feeError.value = error instanceof ApiError ? error.message : 'Não foi possível calcular a taxa.'
-      }
-    }, 300)
-  },
-)
 
 async function submit() {
   Object.keys(touched).forEach((key) => (touched[key as keyof typeof touched] = true))
@@ -94,7 +75,8 @@ async function submit() {
     form.sourceAccount = ''
     form.destinationAccount = ''
     form.amount = null
-    form.transferDate = today
+    today.value = todayIso()
+    form.transferDate = today.value
     Object.keys(touched).forEach((key) => (touched[key as keyof typeof touched] = false))
   } catch (error) {
     if (error instanceof ApiError) {
@@ -177,9 +159,14 @@ async function submit() {
             id="transferDate"
             v-model="form.transferDate"
             class="form-control font-monospace"
+            :class="{ 'is-invalid': !!fieldError('transferDate') }"
             type="date"
             :min="today"
+            :aria-invalid="!!fieldError('transferDate')"
+            @focus="today = todayIso()"
+            @blur="touched.transferDate = true"
           />
+          <div v-if="fieldError('transferDate')" class="invalid-feedback">{{ fieldError('transferDate') }}</div>
         </div>
       </div>
 

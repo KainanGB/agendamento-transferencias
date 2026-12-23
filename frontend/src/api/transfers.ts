@@ -58,8 +58,12 @@ export function scheduleTransfer(payload: ScheduleTransferPayload): Promise<Tran
   })
 }
 
-export async function previewFee(amount: number, transferDate: string): Promise<number> {
+export async function previewFee(
+  amount: number,
+  transferDate: string,
+  signal?: AbortSignal,
+): Promise<number> {
   const params = new URLSearchParams({ amount: String(amount), transferDate })
-  const { fee } = await request<{ fee: number }>(`${BASE_URL}/fee?${params}`)
+  const { fee } = await request<{ fee: number }>(`${BASE_URL}/fee?${params}`, { signal })
   return fee
 }

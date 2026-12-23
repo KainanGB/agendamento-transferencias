@@ -6,8 +6,9 @@ describe('format', () => {
     expect(formatDate('2026-01-05')).toBe('05/01/2026')
   })
 
-  it('gera a data de hoje em ISO', () => {
-    expect(todayIso(new Date(2026, 0, 5))).toBe('2026-01-05')
+  it('usa a data de São Paulo, não a do navegador', () => {
+    expect(todayIso(new Date('2026-01-05T02:59:00Z'))).toBe('2026-01-04')
+    expect(todayIso(new Date('2026-01-05T03:00:00Z'))).toBe('2026-01-05')
   })
 
   it('aceita só contas com 10 dígitos', () => {

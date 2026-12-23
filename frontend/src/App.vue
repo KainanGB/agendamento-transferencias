@@ -40,7 +40,7 @@ onMounted(load)
       <h1 class="display-headline mb-3">Agende uma transferência <em>e veja a taxa antes.</em></h1>
       <p class="lede mb-0">
         A taxa depende de quantos dias faltam até a transferência.
-        Datas de hoje até 50 dias à frente.
+        Informe o valor e a data para ver quanto custa.
       </p>
     </section>
 
