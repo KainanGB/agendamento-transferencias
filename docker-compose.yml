@@ -1,9 +1,35 @@
+# Tudo: docker compose up --build        -> http://localhost:3000
+# Só o broker: docker compose up -d rabbitmq
 services:
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+      # o navegador chega ao console do H2 de fora do contêiner
+      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/transfers"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   rabbitmq:
     image: rabbitmq:3.13-management
     ports:
-      - "5672:5672"
-      - "15672:15672" # painel: http://localhost:15672 (guest / guest)
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672" # painel: http://localhost:15672 (guest / guest)
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
