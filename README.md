@@ -60,30 +60,16 @@ npm run dev
 
 Assim o RabbitMQ fica desligado: tudo funciona igual, só não há publicação de eventos.
 
-<details>
-<summary><strong>Ligar o RabbitMQ ou trocar a porta da API</strong></summary>
+Para mudar algo, use variáveis de ambiente:
 
-RabbitMQ, a partir da raiz:
+| Variável | Onde | Para quê |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE=rabbitmq` | API | Ligar o RabbitMQ (antes, suba o broker: `docker compose up -d rabbitmq`) |
+| `SERVER_PORT=8081` | API | Trocar a porta |
+| `API_URL=http://localhost:8081` | Front-end | Apontar para a nova porta da API |
 
-```bash
-docker compose up -d rabbitmq
-cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=rabbitmq
-```
-
-API na porta 8081:
-
-```bash
-# em backend/
-./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
-# em frontend/
-API_URL=http://localhost:8081 npm run dev
-```
-
-No PowerShell, use `.\mvnw.cmd`, ponha o argumento `-D...` entre aspas
-e defina a variável antes: `$env:API_URL = "http://localhost:8081"; npm run dev`.
-
-</details>
+No IntelliJ, elas vão em *Run > Edit Configurations*.
+No terminal, `export SERVER_PORT=8081` (PowerShell: `$env:SERVER_PORT = "8081"`) antes do comando de subir.
 
 ### Testes
 
